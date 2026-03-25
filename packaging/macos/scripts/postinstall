@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+
+# Create required directories
+mkdir -p /etc/bellator
+mkdir -p /var/log/bellator
+
+# Run enrollment if token is provided
+if [ -n "${BELLATOR_TOKEN:-}" ]; then
+    BELLATOR_SERVER="${BELLATOR_SERVER:-https://bellator-api.kraitos.io}"
+    /usr/local/bin/bellator-agent enroll \
+        --token "$BELLATOR_TOKEN" \
+        --server "$BELLATOR_SERVER" \
+        --config /etc/bellator/agent.yaml
+fi
+
+# Install and load launch daemon
+cp "$(dirname "$0")/../Resources/io.bellator.agent.plist" /Library/LaunchDaemons/
+launchctl load /Library/LaunchDaemons/io.bellator.agent.plist

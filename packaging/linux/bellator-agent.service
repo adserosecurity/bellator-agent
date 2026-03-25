@@ -1,0 +1,25 @@
+[Unit]
+Description=Bellator Security Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bellator-agent --config /etc/bellator/agent.yaml
+Restart=always
+RestartSec=10
+User=root
+Group=root
+WorkingDirectory=/var/lib/bellator
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bellator-agent
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/bellator /var/lib/bellator
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

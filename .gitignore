@@ -1,0 +1,28 @@
+# Binaries
+bellator-agent
+bellator-agent.exe
+bellator-hook
+bellator-hook.exe
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Build output
+/bin/
+/dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test
+*.test
+coverage.out

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Bellator Agent"
+           Manufacturer="Bellator.io"
+           Version="$(var.Version)"
+           UpgradeCode="8E5F4A2D-1B3C-4D6E-9F7A-0C2D3E4F5A6B">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Bellator Agent is already installed." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Bellator">
+        <Component Id="AgentExecutable" Guid="A1B2C3D4-E5F6-7890-ABCD-EF1234567890">
+          <File Id="BellatorAgent" Source="bellator-agent.exe" KeyPath="yes" />
+          <ServiceInstall Id="BellatorAgentService"
+                          Name="bellator-agent"
+                          DisplayName="Bellator Security Agent"
+                          Description="Monitors and reports on AI tool usage"
+                          Type="ownProcess"
+                          Start="auto"
+                          ErrorControl="normal"
+                          Arguments="--config &quot;[CommonAppDataFolder]Bellator\agent.yaml&quot;" />
+          <ServiceControl Id="StartBellatorAgent"
+                          Name="bellator-agent"
+                          Start="install"
+                          Stop="both"
+                          Remove="uninstall"
+                          Wait="yes" />
+        </Component>
+        <Component Id="HookExecutable" Guid="B2C3D4E5-F6A7-8901-BCDE-F12345678901">
+          <File Id="BellatorHook" Source="bellator-hook.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Complete" Level="1">
+      <ComponentRef Id="AgentExecutable" />
+      <ComponentRef Id="HookExecutable" />
+    </Feature>
+
+    <!-- Properties for silent install enrollment -->
+    <Property Id="BELLATOR_TOKEN" Secure="yes" />
+    <Property Id="BELLATOR_SERVER" Value="https://bellator-api.kraitos.io" Secure="yes" />
+
+    <!-- Custom action to run enrollment if token is provided -->
+    <CustomAction Id="RunEnrollment"
+                  FileRef="BellatorAgent"
+                  ExeCommand="enroll --token [BELLATOR_TOKEN] --server [BELLATOR_SERVER] --config &quot;[CommonAppDataFolder]Bellator\agent.yaml&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RunEnrollment" After="InstallFiles">
+        <![CDATA[BELLATOR_TOKEN <> ""]]>
+      </Custom>
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

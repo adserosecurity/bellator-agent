@@ -1,0 +1,55 @@
+# Bellator2 Agent Configuration
+# This file configures the endpoint agent for AI tool monitoring.
+
+# gRPC ingestion-api endpoint
+# Local dev: localhost:50051
+# Production: cluster node IP on NodePort 30051
+server_addr: "10.10.10.10:30051"
+
+# Device and tenant identifiers (from production seed_dev_data).
+device_id: "07efb638-9bdf-48f5-af1c-0e81bd8b2b89"
+tenant_id: "1ac0f9cc-72d1-4427-ae2a-dda3e9c01324"
+
+# How often to flush event batches to the backend.
+ship_interval: 10s
+
+# Maximum events per batch.
+batch_size: 100
+
+# Use insecure (plaintext) gRPC for local development.
+# Set to false in production to require TLS.
+insecure: true
+
+# Collector configuration.
+# Each collector monitors a specific data source.
+collectors:
+  # Claude Code telemetry: watches ~/.claude/ for conversation data
+  claude:
+    enabled: true
+    interval: 5s
+    options:
+      watch_paths:
+        - "~/.claude"
+
+  # AI tool discovery: scans filesystem for 14+ AI tool installations
+  discovery:
+    enabled: true
+    interval: 300s  # scan every 5 minutes
+
+  # Network monitor: detects connections to LLM APIs and local inference
+  netmon:
+    enabled: true
+    interval: 10s
+
+  # Behavioral analysis: signature-free detection of AI agent activity
+  behavioral:
+    enabled: true
+    interval: 5s
+
+# Hook daemon configuration.
+# The hook daemon listens on a Unix socket for policy evaluation requests
+# from the bellator-hook binary (integrated with Claude Code hooks).
+hook:
+  enabled: true
+  socket_path: "~/.bellator/hook.sock"
+  auto_install: true
